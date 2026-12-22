@@ -14,7 +14,7 @@ window.SURVEY_CONFIG = {
   GOOGLE_SHEETS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbzqEPbrI-D-lGWWnS1gwIYQ4hQYCNRsEZWryhnuDIuqkxAqPIN0LxIntAa8xrxFzCHH/exec",
 
   /* Show local CSV download buttons on the closing screen as a backup */
-  ENABLE_CSV_FALLBACK: true,
+  ENABLE_CSV_FALLBACK: false,
 
   /* Allow respondents to opt out of saving partial progress locally in browser */
   LOCAL_STORAGE_LANG_KEY: "paris_cleanliness_lang",
@@ -66,26 +66,26 @@ window.SURVEY_CONFIG = {
      4. PARIS ARRONDISSEMENTS (reference list used by multi-select steps)
      ------------------------------------------------------------------------ */
   ARRONDISSEMENTS: [
-    { code: "1",  insee: "75101", en: "1st — Louvre",             fr: "1er — Louvre" },
-    { code: "2",  insee: "75102", en: "2nd — Bourse",             fr: "2e — Bourse" },
-    { code: "3",  insee: "75103", en: "3rd — Temple",             fr: "3e — Temple" },
-    { code: "4",  insee: "75104", en: "4th — Hôtel-de-Ville",     fr: "4e — Hôtel-de-Ville" },
-    { code: "5",  insee: "75105", en: "5th — Panthéon",           fr: "5e — Panthéon" },
-    { code: "6",  insee: "75106", en: "6th — Luxembourg",         fr: "6e — Luxembourg" },
-    { code: "7",  insee: "75107", en: "7th — Palais-Bourbon",     fr: "7e — Palais-Bourbon" },
-    { code: "8",  insee: "75108", en: "8th — Élysée",             fr: "8e — Élysée" },
-    { code: "9",  insee: "75109", en: "9th — Opéra",              fr: "9e — Opéra" },
-    { code: "10", insee: "75110", en: "10th — Entrepôt",          fr: "10e — Entrepôt" },
-    { code: "11", insee: "75111", en: "11th — Popincourt",        fr: "11e — Popincourt" },
-    { code: "12", insee: "75112", en: "12th — Reuilly",           fr: "12e — Reuilly" },
-    { code: "13", insee: "75113", en: "13th — Gobelins",          fr: "13e — Gobelins" },
-    { code: "14", insee: "75114", en: "14th — Observatoire",      fr: "14e — Observatoire" },
-    { code: "15", insee: "75115", en: "15th — Vaugirard",         fr: "15e — Vaugirard" },
-    { code: "16", insee: "75116", en: "16th — Passy",             fr: "16e — Passy" },
-    { code: "17", insee: "75117", en: "17th — Batignolles-Monceau", fr: "17e — Batignolles-Monceau" },
-    { code: "18", insee: "75118", en: "18th — Buttes-Montmartre", fr: "18e — Buttes-Montmartre" },
-    { code: "19", insee: "75119", en: "19th — Buttes-Chaumont",   fr: "19e — Buttes-Chaumont" },
-    { code: "20", insee: "75120", en: "20th — Ménilmontant",      fr: "20e — Ménilmontant" }
+    { code: "1",  insee: "75101", en: "1st",             fr: "1er" },
+    { code: "2",  insee: "75102", en: "2nd",             fr: "2e" },
+    { code: "3",  insee: "75103", en: "3rd",             fr: "3e" },
+    { code: "4",  insee: "75104", en: "4th",     fr: "4e" },
+    { code: "5",  insee: "75105", en: "5th",           fr: "5e" },
+    { code: "6",  insee: "75106", en: "6th",         fr: "6e" },
+    { code: "7",  insee: "75107", en: "7th",     fr: "7e" },
+    { code: "8",  insee: "75108", en: "8th",             fr: "8e" },
+    { code: "9",  insee: "75109", en: "9th",              fr: "9e" },
+    { code: "10", insee: "75110", en: "10th",          fr: "10e" },
+    { code: "11", insee: "75111", en: "11th",        fr: "11e" },
+    { code: "12", insee: "75112", en: "12th",           fr: "12e" },
+    { code: "13", insee: "75113", en: "13th",          fr: "13e" },
+    { code: "14", insee: "75114", en: "14th",      fr: "14e" },
+    { code: "15", insee: "75115", en: "15th",         fr: "15e" },
+    { code: "16", insee: "75116", en: "16th",             fr: "16e" },
+    { code: "17", insee: "75117", en: "17th", fr: "17e" },
+    { code: "18", insee: "75118", en: "18th", fr: "18e" },
+    { code: "19", insee: "75119", en: "19th",   fr: "19e" },
+    { code: "20", insee: "75120", en: "20th",      fr: "20e" }
   ],
 
   /* ------------------------------------------------------------------------
@@ -93,12 +93,12 @@ window.SURVEY_CONFIG = {
      ------------------------------------------------------------------------ */
   UI: {
     siteTitle: {
-      en: "Urban Cleanliness Perception — Paris",
-      fr: "Perception de la propreté urbaine — Paris"
+      en: "Urban Cleanliness Perception - Paris",
+      fr: "Perception de la propreté urbaine - Paris"
     },
     footer: {
-      en: "Strictly anonymous academic research · PhD thesis on Paris, Amsterdam & Manila",
-      fr: "Recherche académique strictement anonyme · Thèse sur Paris, Amsterdam et Manille"
+      en: "Waste and cleanliness in Urban Space: A Comparative Social Geography of Paris, Amsterdam, and Manila",
+      fr: "Déchets et propreté dans l'espace urbain : une géographie sociale comparative de Paris, Amsterdam et Manille"
     },
     stepOf: {
       en: "Step {current} of {total}",
@@ -117,7 +117,6 @@ window.SURVEY_CONFIG = {
     removeSelection: { en: "Remove", fr: "Retirer" },
     close: { en: "Close", fr: "Fermer" },
     whyLabel: { en: "Why?", fr: "Pourquoi ?" },
-    whyHint: { en: "Select all that apply, or add a short note.", fr: "Sélectionnez toutes les raisons pertinentes ou ajoutez une note." },
     notePlaceholder: { en: "Add a short note (optional)…", fr: "Ajouter une courte note (facultatif)…" },
     selectedCount: { en: "{count} selected", fr: "{count} sélectionné(s)" },
     capReached: { en: "Limit reached ({max} max). Remove one to select another.", fr: "Limite atteinte ({max} max). Retirez-en un pour en choisir un autre." },
@@ -225,8 +224,8 @@ window.SURVEY_CONFIG = {
         "Reminder that this questionnaire is strictly anonymous."
       ],
       fr: [
-        "Je m'appelle Kalma Hazara, doctorante et rédactrice d'une thèse sur les contrastes de propreté urbaine à Paris, à Amsterdam et à Manille. Mon objectif est de comprendre pourquoi certains quartiers d'une même ville sont plus propres ou plus sales que d'autres, en mobilisant des méthodes SIG, statistiques et à base d'agents.",
-        "Avant cela, j'aimerais beaucoup que vous m'accordiez 10 minutes pour répondre à ce questionnaire, afin que je puisse choisir le terrain le plus pertinent, adapté à vos réponses et à votre perception.",
+        "Je m'appelle Kalma Hazara, doctorante qui aimerait étudier les contrastes de propreté urbaine à Paris, à Amsterdam et à Manille. Mon objectif est de comprendre pourquoi certains quartiers d'une même ville sont plus propres ou plus sales que d'autres, en mobilisant des méthodes SIG, statistiques et de modélisation par agents.",
+        "Avant cela, j'apprécierais beaucoup si vous m'accordiez 10 minutes pour répondre à ce questionnaire, afin que je puisse choisir le terrain le plus pertinent, adapté à vos réponses et à votre perception.",
         "Rappel : ce questionnaire est strictement anonyme."
       ]
     }
@@ -289,17 +288,6 @@ window.SURVEY_CONFIG = {
         en: "Why do you consider it clean?",
         fr: "Pourquoi le considérez-vous comme propre ?"
       },
-      reasons: [
-        { id: "street_cleaning", en: "Frequent street cleaning", fr: "Nettoyage fréquent des rues" },
-        { id: "few_litter", en: "Little litter / trash", fr: "Peu de déchets au sol" },
-        { id: "bins_available", en: "Plenty of trash bins", fr: "Poubelles nombreuses" },
-        { id: "well_maintained", en: "Well-maintained facades & parks", fr: "Façades et parcs entretenus" },
-        { id: "low_foot_traffic", en: "Less crowded / calmer streets", fr: "Rues plus calmes / moins fréquentées" },
-        { id: "civic_behavior", en: "Civic behaviour of residents", fr: "Comportement civique des usagers" },
-        { id: "no_odors", en: "Few bad odours or spills", fr: "Peu de mauvaises odeurs" },
-        { id: "other", en: "Other", fr: "Autre" }
-      ]
-    },
 
     /* --- Step 3: Dirtiest arrondissement(s) + Why? --- */
     dirtiest_arrondissement: {
@@ -318,19 +306,6 @@ window.SURVEY_CONFIG = {
         en: "Why do you consider it dirty?",
         fr: "Pourquoi le considérez-vous comme sale ?"
       },
-      reasons: [
-        { id: "overflowing_bins", en: "Overflowing trash bins", fr: "Poubelles qui débordent" },
-        { id: "litter_cigarettes", en: "Litter & cigarette butts", fr: "Déchets et mégots au sol" },
-        { id: "dog_waste", en: "Dog waste / animal fouling", fr: "Déjections canines" },
-        { id: "urine_odors", en: "Urine / strong odours", fr: "Urine / fortes odeurs" },
-        { id: "illegal_dumping", en: "Bulky waste / illegal dumping", fr: "Encombrants / dépôts sauvages" },
-        { id: "high_foot_traffic", en: "Heavy crowds / nightlife", fr: "Forte affluence / vie nocturne" },
-        { id: "infrequent_cleaning", en: "Infrequent cleaning", fr: "Nettoyage insuffisant" },
-        { id: "rodents_pests", en: "Rats / pigeons / pests", fr: "Rats / pigeons / nuisibles" },
-        { id: "graffiti_tags", en: "Graffiti / tags", fr: "Graffitis / tags" },
-        { id: "other", en: "Other", fr: "Autre" }
-      ]
-    },
 
     /* --- Step 4: Cleanest IRIS + Metro Map --- */
     cleanest_iris: {
@@ -339,8 +314,8 @@ window.SURVEY_CONFIG = {
       sourceArrondissementStep: "cleanest_arrondissement",
       eyebrow: { en: "Neighbourhood map · Cleanest", fr: "Carte des quartiers · Les plus propres" },
       title: {
-        en: "Choose a neighbourhood that you think is the cleanest",
-        fr: "Choisissez un quartier que vous jugez le plus propre"
+        en: "Click on a neighbourhood that you think is the cleanest",
+        fr: "Cliquez sur un quartier que vous jugez le plus propre"
       },
       description: {
         en: "Metro stations and lines are shown for orientation. Click an IRIS neighbourhood to explain why you chose it.",
@@ -385,8 +360,8 @@ window.SURVEY_CONFIG = {
       sourceArrondissementStep: "dirtiest_arrondissement",
       eyebrow: { en: "Neighbourhood map · Dirtiest", fr: "Carte des quartiers · Les plus sales" },
       title: {
-        en: "Choose a neighbourhood that you think is the dirtiest",
-        fr: "Choisissez un quartier que vous jugez le plus sale"
+        en: "Click on a neighbourhood that you think is the dirtiest",
+        fr: "Cliquez sur un quartier que vous jugez le plus sale"
       },
       description: {
         en: "Metro stations and lines are shown for orientation. Click an IRIS neighbourhood to explain why you chose it.",
@@ -412,19 +387,6 @@ window.SURVEY_CONFIG = {
         en: "Additional dirty neighbourhoods (rest of Paris)",
         fr: "Autres quartiers sales (reste de Paris)"
       },
-      reasons: [
-        { id: "overflowing_bins", en: "Overflowing bins", fr: "Poubelles qui débordent" },
-        { id: "litter_cigarettes", en: "Litter & cigarette butts", fr: "Déchets et mégots" },
-        { id: "dog_waste", en: "Dog waste", fr: "Déjections canines" },
-        { id: "urine_odors", en: "Urine / bad odours", fr: "Urine / mauvaises odeurs" },
-        { id: "illegal_dumping", en: "Bulky waste / dumping", fr: "Encombrants / dépôts sauvages" },
-        { id: "high_foot_traffic", en: "Crowds / nightlife / markets", fr: "Affluence / vie nocturne / marchés" },
-        { id: "infrequent_cleaning", en: "Infrequent cleaning", fr: "Nettoyage rare" },
-        { id: "rodents_pests", en: "Rats / pigeons", fr: "Rats / pigeons" },
-        { id: "graffiti_tags", en: "Graffiti / tags", fr: "Graffitis / tags" },
-        { id: "other", en: "Other", fr: "Autre" }
-      ]
-    },
 
     /* --- Step 6: Context block (single card) --- */
     context: {
@@ -505,10 +467,6 @@ window.SURVEY_CONFIG = {
       emailPlaceholder: {
         en: "you@example.com",
         fr: "vous@exemple.fr"
-      },
-      privacyNote: {
-        en: "Your email is written only to the separate interview_optin sheet tab, linked solely by an anonymous response ID.",
-        fr: "Votre e-mail est enregistré uniquement dans l'onglet séparé interview_optin, relié par un identifiant anonyme."
       }
     }
   }
