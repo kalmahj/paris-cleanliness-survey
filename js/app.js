@@ -17,6 +17,7 @@
   const toastEl = document.getElementById("toast");
 
   let toastTimer = null;
+  let arrMap = null;
   let primaryMap = null;
   let outsideMap = null;
 
@@ -46,7 +47,8 @@
       submission: {
         status: "idle", // "idle" | "saving" | "saved" | "not_configured" | "error"
         payload: null,
-        responseId: null
+        responseId: null,
+        error: null
       }
     };
   }
@@ -94,6 +96,10 @@
   }
 
   function destroyMaps() {
+    if (arrMap) {
+      arrMap.destroy();
+      arrMap = null;
+    }
     if (primaryMap) {
       primaryMap.destroy();
       primaryMap = null;
@@ -134,7 +140,7 @@
       progressFill.style.width = `${pct}%`;
 
       const stepCfg = cfg.STEPS[order[state.screen]];
-      root.classList.toggle("is-wide", stepCfg && stepCfg.type === "iris_map");
+      root.classList.toggle("is-wide", stepCfg && (stepCfg.type === "iris_map" || stepCfg.type === "arrondissement_select"));
     }
   }
 
@@ -232,7 +238,8 @@
     state.submission = {
       status: "saving",
       payload,
-      responseId
+      responseId,
+      error: null
     };
     state.screen = "closing";
     render();
@@ -240,15 +247,18 @@
 
     const result = await window.SurveyExport.postToGoogleSheets(payload);
     state.submission.status = result.status;
+    state.submission.error = result.error || null;
     if (state.screen === "closing") renderClosingScreen();
   }
 
   async function retryUpload() {
     if (!state.submission.payload) return;
     state.submission.status = "saving";
+    state.submission.error = null;
     renderClosingScreen();
     const result = await window.SurveyExport.postToGoogleSheets(state.submission.payload);
     state.submission.status = result.status;
+    state.submission.error = result.error || null;
     if (state.screen === "closing") renderClosingScreen();
   }
 
@@ -377,10 +387,13 @@
   }
 
   function renderArrondissementStep(stepId, stepCfg, isLast) {
+    destroyMaps();
     const data = ensureArrState(stepId);
     const polarity = stepCfg.polarity === "dirty" ? "dirty" : "clean";
     const polarityClass = polarity === "dirty" ? "is-dirty" : "is-clean";
     const lang = i18n.getLang();
+    const reasons = Array.isArray(stepCfg.reasons) ? stepCfg.reasons : [];
+    const whyHintText = cfg.UI.whyHint ? i18n.t(cfg.UI.whyHint) : "";
 
     const pills = cfg.ARRONDISSEMENTS.map((a) => {
       const label = lang === "fr" ? a.fr : a.en;
@@ -390,12 +403,12 @@
       return `
         <button type="button" class="arr-pill ${selected ? `is-selected ${polarityClass}` : ""} ${isPrimary ? "is-primary" : ""}" data-arr-code="${a.code}" aria-pressed="${selected}">
           <span class="arr-code">${escapeHtml(parts[0])}</span>
-          <span class="arr-name">${escapeHtml(parts[1] || "")}</span>
+          ${parts[1] ? `<span class="arr-name">${escapeHtml(parts[1])}</span>` : ""}
         </button>
       `;
     }).join("");
 
-    const reasonChips = stepCfg.reasons.map((r) => {
+    const reasonChips = reasons.map((r) => {
       const active = data.reasons.includes(r.id);
       return `<button type="button" class="chip ${active ? `is-selected ${polarityClass}` : ""}" data-reason-id="${r.id}" aria-pressed="${active}">${escapeHtml(i18n.t(r))}</button>`;
     }).join("");
@@ -407,15 +420,20 @@
         <p class="step-description">${escapeHtml(i18n.t(stepCfg.description))}</p>
 
         <div class="selection-summary">
-          <span>${escapeHtml(i18n.t(cfg.UI.selectedCount, { count: data.codes.length }))}</span>
+          <span id="arrSelectedCount">${escapeHtml(i18n.t(cfg.UI.selectedCount, { count: data.codes.length }))}</span>
+        </div>
+
+        <div class="map-frame arr-map-frame">
+          <div class="leaflet-map" id="arrSelectMap"></div>
+          <div class="map-loading-overlay" id="arrMapLoader">${escapeHtml(i18n.t(cfg.UI.mapLoading))}</div>
         </div>
 
         <div class="arr-grid">${pills}</div>
 
         <div class="why-panel">
           <h3 class="why-title">${escapeHtml(i18n.t(stepCfg.whyTitle))}</h3>
-          <p class="why-hint">${escapeHtml(i18n.t(cfg.UI.whyHint))}</p>
-          <div class="chips-wrap">${reasonChips}</div>
+          ${whyHintText ? `<p class="why-hint">${escapeHtml(whyHintText)}</p>` : ""}
+          ${reasons.length ? `<div class="chips-wrap">${reasonChips}</div>` : ""}
           <textarea
             class="field-textarea"
             id="arrNoteInput"
@@ -427,18 +445,54 @@
       </section>
     `;
 
-    root.querySelectorAll("[data-arr-code]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const code = btn.dataset.arrCode;
-        const idx = data.codes.indexOf(code);
-        if (idx >= 0) {
-          data.codes.splice(idx, 1);
-        } else {
-          data.codes.push(code);
-        }
-        state.error = null;
-        renderArrondissementStep(stepId, stepCfg, isLast);
+    const syncArrSelectionUI = () => {
+      const countEl = document.getElementById("arrSelectedCount");
+      if (countEl) {
+        countEl.textContent = i18n.t(cfg.UI.selectedCount, { count: data.codes.length });
+      }
+      root.querySelectorAll("[data-arr-code]").forEach((btn) => {
+        const c = btn.dataset.arrCode;
+        const selected = data.codes.includes(c);
+        const isPrimary = data.codes[0] === c;
+        btn.classList.toggle("is-selected", selected);
+        btn.classList.toggle(polarityClass, selected);
+        btn.classList.toggle("is-primary", isPrimary);
+        btn.setAttribute("aria-pressed", String(selected));
       });
+      if (arrMap) arrMap.refreshStyles(new Set(data.codes.map(String)));
+    };
+
+    const toggleArrCode = (code) => {
+      const strCode = String(code);
+      const idx = data.codes.indexOf(strCode);
+      if (idx >= 0) {
+        data.codes.splice(idx, 1);
+      } else {
+        data.codes.push(strCode);
+      }
+      state.error = null;
+      renderErrorBannerOnly();
+      syncArrSelectionUI();
+    };
+
+    // Initialize labeled interactive Paris arrondissements map
+    const arrMapContainer = document.getElementById("arrSelectMap");
+    if (arrMapContainer && window.SurveyMap && typeof window.SurveyMap.createArrondissementMap === "function") {
+      arrMap = window.SurveyMap.createArrondissementMap(arrMapContainer, {
+        polarity,
+        selectedCodes: new Set(data.codes.map(String)),
+        onArrClick: (info) => {
+          if (info && info.code) toggleArrCode(info.code);
+        },
+        onLoaded: () => {
+          const loader = document.getElementById("arrMapLoader");
+          if (loader) loader.remove();
+        }
+      });
+    }
+
+    root.querySelectorAll("[data-arr-code]").forEach((btn) => {
+      btn.addEventListener("click", () => toggleArrCode(btn.dataset.arrCode));
     });
 
     root.querySelectorAll("[data-reason-id]").forEach((btn) => {
@@ -468,7 +522,9 @@
     if (!drawer) return "";
     const polarityClass = stepCfg.polarity === "dirty" ? "is-dirty" : "is-clean";
     const arrLabel = drawer.iris.arrondissement ? `${drawer.iris.arrondissement}e` : "";
-    const chips = stepCfg.reasons.map((r) => {
+    const reasons = Array.isArray(stepCfg.reasons) ? stepCfg.reasons : [];
+    const whyHintText = cfg.UI.whyHint ? i18n.t(cfg.UI.whyHint) : "";
+    const chips = reasons.map((r) => {
       const active = drawer.reasons.includes(r.id);
       return `<button type="button" class="chip ${active ? `is-selected ${polarityClass}` : ""}" data-drawer-reason="${r.id}" aria-pressed="${active}">${escapeHtml(i18n.t(r))}</button>`;
     }).join("");
@@ -484,8 +540,8 @@
         </div>
 
         <p class="drawer-subtitle">${escapeHtml(i18n.t(stepCfg.drawerTitle))}</p>
-        <p class="why-hint">${escapeHtml(i18n.t(cfg.UI.whyHint))}</p>
-        <div class="chips-wrap">${chips}</div>
+        ${whyHintText ? `<p class="why-hint">${escapeHtml(whyHintText)}</p>` : ""}
+        ${reasons.length ? `<div class="chips-wrap">${chips}</div>` : ""}
 
         <textarea
           class="field-textarea"
@@ -798,7 +854,8 @@
         saveBtn.addEventListener("click", () => {
           const d = state.mapUi.drawer;
           if (!d) return;
-          if (!d.reasons.length && !(d.note || "").trim()) {
+          const hasReasons = Array.isArray(sCfg.reasons) && sCfg.reasons.length > 0;
+          if (hasReasons && !d.reasons.length && !(d.note || "").trim()) {
             showToast(i18n.t(cfg.UI.validation.selectReasonOrNote));
             return;
           }
@@ -956,9 +1013,7 @@
           />
         </div>
 
-        <div class="privacy-box">
-          ${escapeHtml(i18n.t(stepCfg.privacyNote))}
-        </div>
+        ${stepCfg.privacyNote ? `<div class="privacy-box">${escapeHtml(i18n.t(stepCfg.privacyNote))}</div>` : ""}
 
         ${renderNavFooter(isLast, true)}
       </section>
@@ -1004,10 +1059,14 @@
         </div>
       `;
     } else if (status === "error") {
+      const errorDetail = state.submission.error
+        ? `<p class="status-body" style="font-size:12px;margin-top:6px;opacity:0.85;word-break:break-word;">${escapeHtml(state.submission.error)}</p>`
+        : "";
       statusHtml = `
         <div class="status-panel is-error">
           <p class="status-title">${escapeHtml(i18n.t(sub.errorTitle))}</p>
           <p class="status-body">${escapeHtml(i18n.t(sub.errorBody))}</p>
+          ${errorDetail}
           <div style="margin-top:12px;">
             <button type="button" class="btn btn-secondary btn-sm" id="retryUploadBtn">${escapeHtml(i18n.t(sub.retry))}</button>
           </div>

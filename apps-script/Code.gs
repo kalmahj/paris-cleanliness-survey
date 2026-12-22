@@ -62,31 +62,52 @@ var INTERVIEW_HEADERS = [
 ];
 
 function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({
-      ok: true,
-      service: "Urban Cleanliness Perception — Paris",
-      message: "Endpoint is active. Use POST to submit survey responses."
-    }))
-    .setMimeType(ContentService.MimeType.JSON);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tabStatus = null;
+  if (ss) {
+    tabStatus = {
+      responses: Boolean(ss.getSheetByName("responses")),
+      perception_iris: Boolean(ss.getSheetByName("perception_iris")),
+      interview_optin: Boolean(ss.getSheetByName("interview_optin"))
+    };
+  }
+  return jsonResponse({
+    ok: true,
+    service: "Urban Cleanliness Perception — Paris",
+    message: "Endpoint is active. Use POST to submit survey responses.",
+    spreadsheet_bound: Boolean(ss),
+    expected_tabs_present: tabStatus
+  });
 }
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  var lockAcquired = false;
 
   try {
+    lock.waitLock(10000);
+    lockAcquired = true;
+
     if (!e || !e.postData || !e.postData.contents) {
+      console.error("doPost: Empty request body");
       return jsonResponse({ ok: false, error: "Empty request body" });
     }
 
     var payload = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      var unboundMsg = "Script is not bound to a Google Sheet (getActiveSpreadsheet() returned null). Recreate it via Extensions -> Apps Script inside your spreadsheet.";
+      console.error("doPost:", unboundMsg);
+      return jsonResponse({ ok: false, error: unboundMsg });
+    }
+
+    var written = { responses: 0, perception_iris: 0, interview_optin: 0 };
 
     // 1. Anonymous main responses tab
     if (payload.response) {
       var respSheet = getOrCreateSheet(ss, "responses", RESPONSE_HEADERS);
       appendObjectRow(respSheet, RESPONSE_HEADERS, payload.response);
+      written.responses = 1;
     }
 
     // 2. IRIS neighbourhood perception tab (one row per selected IRIS)
@@ -98,37 +119,65 @@ function doPost(e) {
         });
       });
       irisSheet.getRange(irisSheet.getLastRow() + 1, 1, rows.length, IRIS_HEADERS.length).setValues(rows);
+      written.perception_iris = rows.length;
     }
 
     // 3. Separate optional interview email tab (ONLY written if an email was provided)
     if (payload.interview && payload.interview.email && String(payload.interview.email).trim() !== "") {
       var intSheet = getOrCreateSheet(ss, "interview_optin", INTERVIEW_HEADERS);
       appendObjectRow(intSheet, INTERVIEW_HEADERS, payload.interview);
+      written.interview_optin = 1;
     }
+
+    SpreadsheetApp.flush();
 
     return jsonResponse({
       ok: true,
-      response_id: payload.response_id || ""
+      response_id: payload.response_id || "",
+      written: written
     });
   } catch (err) {
+    var msg = err && err.message ? err.message : String(err);
+    console.error("doPost error:", msg, err && err.stack ? err.stack : "");
     return jsonResponse({
       ok: false,
-      error: err && err.message ? err.message : String(err)
+      error: msg
     });
   } finally {
-    lock.releaseLock();
+    if (lockAcquired) {
+      lock.releaseLock();
+    }
   }
 }
 
 function getOrCreateSheet(spreadsheet, name, headers) {
   var sheet = spreadsheet.getSheetByName(name);
   if (!sheet) {
+    var allSheets = spreadsheet.getSheets();
+    for (var i = 0; i < allSheets.length; i++) {
+      if (allSheets[i].getName().trim().toLowerCase() === name.toLowerCase()) {
+        throw new Error("Tab name mismatch: found '" + allSheets[i].getName() + "', expected exact '" + name + "'.");
+      }
+    }
     sheet = spreadsheet.insertSheet(name);
   }
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(headers);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
     sheet.setFrozenRows(1);
+  } else {
+    var existing = sheet.getRange(1, 1, 1, headers.length).getValues()[0].map(function (h) {
+      return String(h).trim();
+    });
+    var mismatches = [];
+    for (var j = 0; j < headers.length; j++) {
+      if (existing[j] !== headers[j]) {
+        mismatches.push("col " + (j + 1) + ": got '" + existing[j] + "', expected '" + headers[j] + "'");
+      }
+    }
+    if (mismatches.length > 0) {
+      throw new Error("Header mismatch in tab '" + name + "' — " + mismatches.slice(0, 5).join("; "));
+    }
   }
   return sheet;
 }

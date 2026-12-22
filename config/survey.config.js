@@ -287,7 +287,8 @@ window.SURVEY_CONFIG = {
       whyTitle: {
         en: "Why do you consider it clean?",
         fr: "Pourquoi le considérez-vous comme propre ?"
-      },
+      }
+    },
 
     /* --- Step 3: Dirtiest arrondissement(s) + Why? --- */
     dirtiest_arrondissement: {
@@ -305,7 +306,8 @@ window.SURVEY_CONFIG = {
       whyTitle: {
         en: "Why do you consider it dirty?",
         fr: "Pourquoi le considérez-vous comme sale ?"
-      },
+      }
+    },
 
     /* --- Step 4: Cleanest IRIS + Metro Map --- */
     cleanest_iris: {
@@ -386,7 +388,8 @@ window.SURVEY_CONFIG = {
       outsideListLabel: {
         en: "Additional dirty neighbourhoods (rest of Paris)",
         fr: "Autres quartiers sales (reste de Paris)"
-      },
+      }
+    },
 
     /* --- Step 6: Context block (single card) --- */
     context: {

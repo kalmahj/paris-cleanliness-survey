@@ -899,8 +899,246 @@
     };
   }
 
+  /* ------------------------------------------------------------------------
+     Interactive Arrondissement Selector Map (labeled arrondissements.geojson)
+     ------------------------------------------------------------------------ */
+  function formatArrShortLabel(code) {
+    const n = Number(code);
+    if (!Number.isFinite(n) || n <= 0) return String(code || "");
+    const lang = (window.SurveyI18n && window.SurveyI18n.getLang()) || "fr";
+    if (lang === "en") {
+      if (n === 1) return "1st";
+      if (n === 2) return "2nd";
+      if (n === 3) return "3rd";
+      return `${n}th`;
+    }
+    return n === 1 ? "1er" : `${n}e`;
+  }
+
+  function getArrCode(feature) {
+    const p = (feature && feature.properties) || {};
+    if (p.c_ar != null) return String(Number(p.c_ar));
+    const insee = getArrInsee(feature);
+    return getArrCodeFromInsee(insee);
+  }
+
+  function getArrLabelCenter(feature, layer) {
+    const p = (feature && feature.properties) || {};
+    if (p.geom_x_y && Number.isFinite(Number(p.geom_x_y.lat)) && Number.isFinite(Number(p.geom_x_y.lon))) {
+      return [Number(p.geom_x_y.lat), Number(p.geom_x_y.lon)];
+    }
+    const b = layer.getBounds();
+    return b && b.isValid() ? b.getCenter() : null;
+  }
+
+  function createArrondissementMap(container, options) {
+    const settings = window.SURVEY_CONFIG.MAP_SETTINGS;
+    const opts = Object.assign({
+      polarity: "clean",      // "clean" | "dirty"
+      selectedCodes: new Set(),
+      onArrClick: () => {},
+      onLoaded: () => {}
+    }, options);
+
+    if (typeof window.L === "undefined") {
+      container.innerHTML = '<div style="padding:24px;color:#52525b;font-size:14px;">Leaflet map library could not be loaded (check your internet connection).</div>';
+      return { destroy() {}, refreshStyles() {}, invalidateSize() {} };
+    }
+
+    const map = L.map(container, {
+      center: settings.center,
+      zoom: settings.parisZoom,
+      minZoom: settings.minZoom,
+      maxZoom: 16,
+      zoomControl: true,
+      preferCanvas: false
+    });
+
+    let isDestroyed = false;
+    const cleanupCallbacks = [];
+
+    attachBasemap(map, settings, () => isDestroyed);
+
+    // Explicit panes above the OSM tile layer (zIndex 200)
+    const polyPane = map.createPane("arrSelectPane");
+    polyPane.style.zIndex = 400;
+
+    const labelPane = map.createPane("arrLabelPane");
+    labelPane.style.zIndex = 440;
+    labelPane.style.pointerEvents = "none";
+
+    const searchPinPane = map.createPane("searchPinPane");
+    searchPinPane.style.zIndex = 450;
+    searchPinPane.style.pointerEvents = "none";
+
+    createSearchControl(map, container, (fn) => cleanupCallbacks.push(fn));
+
+    let arrLayer = null;
+    const labelMarkers = new Map();
+
+    function getPolarityColors() {
+      if (opts.polarity === "dirty") {
+        return {
+          stroke: cssVar("--color-dirty", "#b45309"),
+          fillSolid: cssVar("--map-iris-dirty-fill", "#b45309")
+        };
+      }
+      return {
+        stroke: cssVar("--color-clean", "#0f766e"),
+        fillSolid: cssVar("--map-iris-clean-fill", "#0f766e")
+      };
+    }
+
+    function getSelectedSet() {
+      if (opts.selectedCodes instanceof Set) return opts.selectedCodes;
+      if (Array.isArray(opts.selectedCodes)) return new Set(opts.selectedCodes.map(String));
+      return new Set();
+    }
+
+    function styleForArr(feature) {
+      const code = getArrCode(feature);
+      const selected = getSelectedSet();
+      const isSelected = selected.has(code);
+      const colors = getPolarityColors();
+      const baseOpacity = cssVarNum("--iris-fill-opacity", 0.18);
+      const selectedOpacity = cssVarNum("--map-iris-selected-opacity", 0.40);
+
+      if (isSelected) {
+        return {
+          color: colors.stroke,
+          weight: 2.6,
+          opacity: 0.98,
+          fillColor: colors.fillSolid,
+          fillOpacity: selectedOpacity
+        };
+      }
+
+      return {
+        color: cssVar("--map-arr-stroke", "rgba(24,24,27,0.72)"),
+        weight: 1.5,
+        opacity: 0.9,
+        fillColor: colors.fillSolid,
+        fillOpacity: Math.min(baseOpacity, 0.12)
+      };
+    }
+
+    function syncLabelClasses() {
+      const selected = getSelectedSet();
+      const polarityClass = opts.polarity === "dirty" ? "is-dirty" : "is-clean";
+      labelMarkers.forEach((marker, code) => {
+        const el = marker.getElement();
+        if (!el) return;
+        const badge = el.querySelector(".arr-map-label");
+        if (!badge) return;
+        const isSelected = selected.has(code);
+        badge.classList.toggle("is-selected", isSelected);
+        badge.classList.toggle("is-clean", isSelected && polarityClass === "is-clean");
+        badge.classList.toggle("is-dirty", isSelected && polarityClass === "is-dirty");
+      });
+    }
+
+    function fitToParis(animate) {
+      if (isDestroyed || !arrLayer || !arrLayer.getBounds().isValid()) return;
+      map.fitBounds(arrLayer.getBounds(), { padding: [14, 14], maxZoom: 13, animate: animate === true });
+    }
+
+    ensureDataLoaded().then((data) => {
+      if (isDestroyed || !data.arrondissements) return;
+
+      arrLayer = L.geoJSON(data.arrondissements, {
+        pane: "arrSelectPane",
+        style: styleForArr,
+        onEachFeature: (feature, layer) => {
+          const code = getArrCode(feature);
+          const insee = getArrInsee(feature);
+          const p = (feature && feature.properties) || {};
+          const name = String(p.l_aroff || p.l_ar || code);
+          const shortLabel = formatArrShortLabel(code);
+
+          // Centered permanent label above polygon fills & OSM basemap
+          const center = getArrLabelCenter(feature, layer);
+          if (center && code) {
+            const icon = L.divIcon({
+              className: "arr-map-label-wrap",
+              html: `<span class="arr-map-label">${shortLabel}</span>`,
+              iconSize: null
+            });
+            const marker = L.marker(center, {
+              pane: "arrLabelPane",
+              icon,
+              interactive: false,
+              keyboard: false
+            }).addTo(map);
+            labelMarkers.set(code, marker);
+          }
+
+          layer.bindTooltip(`${shortLabel} — ${name}`, {
+            className: "iris-tooltip",
+            sticky: true,
+            direction: "top"
+          });
+
+          layer.on("mouseover", () => {
+            if (!getSelectedSet().has(code)) {
+              const colors = getPolarityColors();
+              layer.setStyle({
+                color: colors.stroke,
+                weight: 2.2,
+                opacity: 1,
+                fillColor: colors.fillSolid,
+                fillOpacity: cssVarNum("--iris-hover-opacity", 0.32)
+              });
+            }
+          });
+
+          layer.on("mouseout", () => {
+            layer.setStyle(styleForArr(feature));
+          });
+
+          layer.on("click", () => {
+            opts.onArrClick({ code, insee, name });
+          });
+        }
+      }).addTo(map);
+
+      syncLabelClasses();
+      map.invalidateSize();
+      fitToParis(false);
+
+      setTimeout(() => {
+        if (!isDestroyed) {
+          map.invalidateSize();
+          fitToParis(false);
+        }
+      }, 120);
+
+      opts.onLoaded({
+        isDemo: data.isDemo,
+        count: data.arrondissements.features.length
+      });
+    });
+
+    return {
+      refreshStyles(nextSelectedCodes) {
+        if (nextSelectedCodes) opts.selectedCodes = nextSelectedCodes;
+        if (arrLayer) arrLayer.setStyle(styleForArr);
+        syncLabelClasses();
+      },
+      invalidateSize() {
+        if (!isDestroyed) map.invalidateSize();
+      },
+      destroy() {
+        isDestroyed = true;
+        cleanupCallbacks.forEach((fn) => fn());
+        labelMarkers.clear();
+        map.remove();
+      }
+    };
+  }
+
   window.SurveyMap = {
     createIrisMap,
+    createArrondissementMap,
     ensureDataLoaded
   };
 })();

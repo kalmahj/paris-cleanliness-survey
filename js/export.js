@@ -97,17 +97,45 @@
     }
 
     try {
-      await fetch(url.trim(), {
+      const res = await fetch(url.trim(), {
         method: "POST",
-        mode: "no-cors",
+        mode: "cors",
+        redirect: "follow",
         headers: {
+          // text/plain keeps this a CORS simple request (no OPTIONS preflight),
+          // while allowing us to read the JSON response returned by Apps Script.
           "Content-Type": "text/plain;charset=utf-8"
         },
         body: JSON.stringify(payload)
       });
-      return { status: "saved" };
+
+      const rawText = await res.text();
+      if (!res.ok) {
+        const msg = `Apps Script HTTP ${res.status}: ${rawText.slice(0, 200)}`;
+        console.error("[SurveyExport]", msg);
+        return { status: "error", error: msg };
+      }
+
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        const msg = "Apps Script returned a non-JSON response (check deployment access is set to 'Anyone' and URL ends in /exec).";
+        console.error("[SurveyExport]", msg, rawText.slice(0, 300));
+        return { status: "error", error: msg };
+      }
+
+      if (!data || data.ok !== true) {
+        const msg = (data && data.error) ? String(data.error) : "Apps Script did not confirm ok: true.";
+        console.error("[SurveyExport] Submission rejected:", msg, data);
+        return { status: "error", error: msg };
+      }
+
+      return { status: "saved", response: data };
     } catch (err) {
-      return { status: "error", error: err };
+      const msg = err && err.message ? err.message : String(err);
+      console.error("[SurveyExport] Network/CORS error submitting to Google Sheets:", err);
+      return { status: "error", error: msg };
     }
   }
 

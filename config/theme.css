@@ -272,3 +272,45 @@
     width: calc(100% - 58px);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Arrondissement Selection Map: Permanent Centered Polygon Labels
+   -------------------------------------------------------------------------- */
+.arr-map-frame {
+  margin-top: var(--space-4);
+}
+
+.arr-map-label-wrap {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.arr-map-label {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(24, 24, 27, 0.28);
+  color: #18181b;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
+.arr-map-label.is-selected.is-clean {
+  background: var(--color-clean);
+  border-color: var(--color-clean);
+  color: #ffffff;
+}
+
+.arr-map-label.is-selected.is-dirty {
+  background: var(--color-dirty);
+  border-color: var(--color-dirty);
+  color: #ffffff;
+}
