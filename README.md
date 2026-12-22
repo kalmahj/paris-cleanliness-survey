@@ -1,6 +1,6 @@
 # Urban Cleanliness Perception — Paris
 
-A clean, minimal, bilingual (**English / Français**) static web survey built with plain HTML, CSS, JavaScript, and Leaflet. It runs locally, on GitHub Pages, or on Netlify Drop — and automatically sends every completed response to a **Google Sheet** via a **Google Apps Script Web App**.
+A clean, minimal, bilingual (**English / Français**) static web survey built with plain HTML, CSS, JavaScript, and Leaflet. It runs locally, on GitHub Pages and automatically sends every completed response to a **Google Sheet** via a **Google Apps Script Web App**.
 
 Anonymous survey responses are strictly separated from optional interview emails (`interview_optin` tab, linked only by `response_id`).
 
