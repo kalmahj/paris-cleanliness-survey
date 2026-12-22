@@ -1,0 +1,274 @@
+/* ==========================================================================
+   THEME CONFIGURATION (NON-CODER FRIENDLY)
+   Change colors, fonts, spacing, and corner roundness here.
+   Every component in the survey reads from these variables automatically.
+   ========================================================================== */
+
+:root {
+  /* --- Surfaces & Backgrounds --- */
+  --color-bg: #f6f6f4;            /* Soft warm off-white page canvas */
+  --color-surface: #ffffff;       /* Cards, floating drawers, modals */
+  --color-surface-subtle: #f1f1ee;/* Subtle inner panels & pills */
+  --color-surface-hover: #ebebea; /* Hover tint for neutral controls */
+  --color-header-bg: rgba(246, 246, 244, 0.86);
+
+  /* --- Borders & Dividers --- */
+  --color-border: rgba(24, 24, 27, 0.10);
+  --color-border-strong: rgba(24, 24, 27, 0.20);
+
+  /* --- Typography --- */
+  --color-text: #18181b;          /* Primary ink */
+  --color-text-secondary: #52525b;/* Supporting descriptions */
+  --color-text-muted: #71717a;    /* Captions, placeholders, labels */
+  --color-text-inverse: #ffffff;  /* Text on primary dark/accent buttons */
+
+  /* --- Brand & Primary Accent --- */
+  --color-accent: #1d4ed8;        /* Crisp calm royal blue */
+  --color-accent-hover: #1e40af;
+  --color-accent-soft: rgba(29, 78, 216, 0.09);
+  --color-accent-border: rgba(29, 78, 216, 0.35);
+
+  /* --- Primary Action Button (Apple/Google neutral dark ink) --- */
+  --color-primary-btn: #18181b;
+  --color-primary-btn-hover: #27272a;
+
+  /* --- Perception Indicators: Clean vs. Dirty --- */
+  --color-clean: #0f766e;         /* Calm deep teal-green */
+  --color-clean-fill: rgba(15, 118, 110, 0.26);
+  --color-clean-soft: rgba(15, 118, 110, 0.10);
+  --color-clean-border: rgba(15, 118, 110, 0.42);
+
+  --color-dirty: #b45309;         /* Grounded warm amber-ochre */
+  --color-dirty-fill: rgba(180, 83, 9, 0.26);
+  --color-dirty-soft: rgba(180, 83, 9, 0.10);
+  --color-dirty-border: rgba(180, 83, 9, 0.42);
+
+  /* --- Status Feedback --- */
+  --color-success: #15803d;
+  --color-success-soft: rgba(21, 128, 61, 0.09);
+  --color-warning: #a16207;
+  --color-warning-soft: rgba(161, 98, 7, 0.10);
+  --color-error: #b91c1c;
+  --color-error-soft: rgba(185, 28, 28, 0.09);
+
+  /* --- Map Styling Tokens --- */
+  --map-polygon-stroke: rgba(24, 24, 27, 0.34);
+  --map-polygon-fill: rgba(24, 24, 27, 0.04);
+  --map-polygon-hover-fill: rgba(29, 78, 216, 0.13);
+  --map-iris-stroke: rgba(24, 24, 27, 0.45);
+  --map-iris-stroke-weight: 1;
+  --map-iris-hover-weight: 1.5;
+  --map-iris-selected-weight: 2;
+  --map-iris-clean-fill: #0f766e;       /* Clean IRIS polygon tint (solid hex, opacity set below) */
+  --map-iris-dirty-fill: #b45309;       /* Dirty IRIS polygon tint (solid hex, opacity set below) */
+  --iris-fill-opacity: 0.18;            /* Default IRIS fill opacity */
+  --iris-hover-opacity: 0.32;           /* Hover IRIS fill opacity */
+  --map-iris-fill-opacity: 0.18;        /* Default IRIS fill opacity so streets stay readable */
+  --map-iris-hover-opacity: 0.32;       /* Hover IRIS fill opacity */
+  --map-iris-selected-opacity: 0.42;    /* Selected IRIS fill opacity */
+  --map-iris-excluded-fill: #71717a;    /* Dimmed already-chosen arrondissement in Paris view */
+  --map-iris-excluded-stroke: rgba(24, 24, 27, 0.18);
+  --map-iris-excluded-opacity: 0.08;
+  --map-outside-fill: rgba(24, 24, 27, 0.02);
+  --map-station-fill: #ffffff;
+  --map-station-stroke: #18181b;
+  --map-height: 500px;
+
+  /* --- Font Family --- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* --- Radii --- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* --- Shadows (Subtle, never flashy) --- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+
+  /* --- Layout & Spacing --- */
+  --header-height: 60px;
+  --content-max-width: 760px;
+  --map-step-max-width: 1020px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* --- Transitions --- */
+  --transition-fast: 140ms ease;
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Map Basemap Clarity & Search Bar Overrides
+   (Loaded before base.css, so scoped with .leaflet-container for specificity)
+   -------------------------------------------------------------------------- */
+.leaflet-container .leaflet-tile-pane {
+  filter: none;
+}
+
+.leaflet-container .map-search {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 950;
+  width: min(310px, calc(100% - 64px));
+  font-family: var(--font-sans);
+}
+
+.leaflet-container .map-search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 11px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.leaflet-container .map-search-box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft), var(--shadow-sm);
+}
+
+.leaflet-container .map-search-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+.leaflet-container .map-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text);
+  outline: none;
+}
+
+.leaflet-container .map-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.leaflet-container .map-search-clear {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.leaflet-container .map-search-clear:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.leaflet-container .map-search-clear[hidden] {
+  display: none;
+}
+
+.leaflet-container .map-search-results {
+  margin: 6px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.leaflet-container .map-search-results[hidden] {
+  display: none;
+}
+
+.leaflet-container .map-search-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.leaflet-container .map-search-item:hover,
+.leaflet-container .map-search-item:focus-visible {
+  background: var(--color-surface-subtle);
+  outline: none;
+}
+
+.leaflet-container .map-search-item-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.leaflet-container .map-search-item-sub {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.leaflet-container .map-search-status {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.leaflet-tooltip.search-pin-tooltip {
+  background: var(--color-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 560px) {
+  .leaflet-container .map-search {
+    top: 10px;
+    right: 10px;
+    width: calc(100% - 58px);
+  }
+}

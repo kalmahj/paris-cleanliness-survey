@@ -1,0 +1,48 @@
+# Raw / source GIS folders (not needed by the live web survey; keeps 80+ MB raw data out of Git)
+contours-geo/
+donnees-brutes/
+metro/
+
+# Ignore raw/source GeoJSON and QGIS metadata files, while keeping processed runtime layers in data/
+*.geojson
+!data/*.geojson
+*.qmd
+*.qml
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.gpkg
+
+# Python scripts & virtual environments
+*.py
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary, build, and OS/editor files
+*.tmp
+*.bak
+*.log
+*.swp
+*.swo
+build/
+dist/
+node_modules/
+.cache/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local response exports & secrets (never commit collected survey data)
+*.csv
+*.xlsx
+*.xls
+*.ods
+*.tsv
+.env
+.env.*
