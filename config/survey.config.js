@@ -164,16 +164,13 @@ window.SURVEY_CONFIG = {
       selectReasonOrNote: { en: "Please pick at least one reason or write a brief note.", fr: "Veuillez sélectionner au moins une raison ou écrire une brève note." }
     },
     submission: {
-      saving: { en: "Saving your response to Google Sheets…", fr: "Enregistrement de votre réponse dans Google Sheets…" },
+      saving: { en: "Please wait... Your answers are being saved…", fr: "Veuillez patientiez...Enregistrement de votre réponse..." },
       savedTitle: { en: "Response recorded", fr: "Réponse enregistrée" },
       savedBody: {
-        en: "Your anonymous survey answers have been sent to the researcher's Google Sheet.",
-        fr: "Vos réponses anonymes ont bien été transmises à la feuille Google Sheets de la chercheuse."
+        en: "Your anonymous survey answers have been saved.",
+        fr: "Vos réponses anonymes ont bien été enregistrées."
       },
-      savedWithEmailNote: {
-        en: "Your optional interview email was sent separately to the interview_optin tab, linked only by your anonymous response ID.",
-        fr: "Votre e-mail d'entretien facultatif a été envoyé séparément dans l'onglet interview_optin, relié uniquement par votre identifiant anonyme."
-      },
+      savedWithEmailNote: {},
       notConfiguredTitle: { en: "Google Sheet not connected yet", fr: "Google Sheets pas encore connecté" },
       notConfiguredBody: {
         en: "Your answers are ready below. To enable automatic saving, paste your deployed Apps Script /exec URL into config/survey.config.js.",
