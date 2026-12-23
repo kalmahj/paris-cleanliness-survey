@@ -343,16 +343,7 @@ window.SURVEY_CONFIG = {
         en: "Additional clean neighbourhoods (rest of Paris)",
         fr: "Autres quartiers propres (reste de Paris)"
       },
-      reasons: [
-        { id: "street_cleaning", en: "Frequent cleaning", fr: "Nettoyage fréquent" },
-        { id: "few_litter", en: "Little litter", fr: "Peu de déchets" },
-        { id: "bins_available", en: "Good bin coverage", fr: "Poubelles bien réparties" },
-        { id: "well_maintained", en: "Well-maintained streets/parks", fr: "Rues / parcs entretenus" },
-        { id: "calm_area", en: "Calm / residential feel", fr: "Quartier calme / résidentiel" },
-        { id: "civic_behavior", en: "Respectful users", fr: "Usagers respectueux" },
-        { id: "pleasant_smell", en: "No bad odours", fr: "Pas de mauvaises odeurs" },
-        { id: "other", en: "Other", fr: "Autre" }
-      ]
+      reasons: []
     },
 
     /* --- Step 5: Dirtiest IRIS + Metro Map --- */
@@ -374,8 +365,8 @@ window.SURVEY_CONFIG = {
         fr: "Pourquoi ce quartier est-il sale ?"
       },
       outsideQuestion: {
-        en: "Are there other places you consider dirty outside of the arrondissement?",
-        fr: "Y a-t-il d'autres endroits que vous considérez comme sales en dehors de cet arrondissement ?"
+        en: "Are there other places you consider dirty outside of the arrondissements you chose?",
+        fr: "Y a-t-il d'autres endroits que vous considérez comme sales en dehors de ces arrondissements choisis ?"
       },
       outsideMapHint: {
         en: "Click anywhere across Paris to add up to {max} additional dirty neighbourhoods (IRIS).",
@@ -460,8 +451,8 @@ window.SURVEY_CONFIG = {
         fr: "Accepteriez-vous un court entretien individuel ?"
       },
       description: {
-        en: "Leave your email only if you would like Kalma to contact you for a brief follow-up conversation. It is stored separately from your anonymous survey answers.",
-        fr: "Laissez votre adresse e-mail uniquement si vous souhaitez que Kalma vous contacte pour un bref entretien. Elle est enregistrée séparément de vos réponses anonymes."
+        en: "Leave your email only if you would like Kalma to contact you for a brief follow-up conversation.",
+        fr: "Laissez votre adresse e-mail uniquement si vous souhaitez que Kalma vous contacte pour un bref entretien."
       },
       emailLabel: {
         en: "Email address (optional)",
